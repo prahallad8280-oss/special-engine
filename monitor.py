@@ -116,9 +116,22 @@ def main():
         print("First run: saved current notices as baseline. No old notices sent.")
     else:
         new_items = []
+        initialized_sources = set()
+        for old_url, old_item in previous.items():
+            old_source = old_item.get("source")
+            if old_source:
+                initialized_sources.add(old_source)
+            elif "csirnet.nta.nic.in" in old_url:
+                initialized_sources.add("CSIR-UGC NET")
+            elif "mcc.nic.in" in old_url:
+                initialized_sources.add("MCC UG Medical Counselling")
+
         for url, item in current.items():
             old_item = previous.get(url)
-            if old_item is None or old_item.get("title") != item["title"]:
+            if old_item is None:
+                if item["source"] in initialized_sources:
+                    new_items.append(item)
+            elif old_item.get("title") != item["title"]:
                 new_items.append(item)
 
         for item in new_items:
