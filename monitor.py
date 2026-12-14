@@ -5,19 +5,41 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
-SITE_URL = "https://csirnet.nta.nic.in/"
 STATE_FILE = Path("monitor_state.json")
 
-KEYWORDS = (
-    "notice", "admit card", "examination", "exam", "schedule",
-    "city", "scribe", "application", "result", "answer key",
-    "correction", "certificate", "public"
-)
+SITES = [
+    {
+        "name": "CSIR-UGC NET",
+        "pages": ["https://csirnet.nta.nic.in/"],
+        "keywords": (
+            "notice", "admit card", "examination", "exam", "schedule",
+            "city", "scribe", "application", "result", "answer key",
+            "correction", "certificate", "public"
+        ),
+    },
+    {
+        "name": "MCC UG Medical Counselling",
+        "pages": [
+            "https://mcc.nic.in/ug-medical-counselling/",
+            "https://mcc.nic.in/current-events-ug/",
+            "https://mcc.nic.in/news-events-ug-medical/",
+            "https://mcc.nic.in/eservices-schedule-ug/",
+        ],
+        "keywords": (
+            "notice", "result", "schedule", "vacancy", "allotment",
+            "counselling", "counseling", "neet", "mbbs", "bds",
+            "nursing", "seat", "round", "registration", "choice",
+            "eligible", "merit", "advisory", "document", "pdf"
+        ),
+    },
+]
 
 
 class LinkParser(HTMLParser):
-    def __init__(self):
+    def __init__(self, page_url, keywords):
         super().__init__()
+        self.page_url = page_url
+        self.keywords = keywords
         self.links = []
         self.current_href = None
         self.current_text = []
@@ -34,29 +56,33 @@ class LinkParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "a" and self.current_href is not None:
             title = " ".join(" ".join(self.current_text).split())
-            href = urljoin(SITE_URL, self.current_href)
+            href = urljoin(self.page_url, self.current_href)
             searchable = (title + " " + href).lower()
-            if title and any(word in searchable for word in KEYWORDS):
+            if title and any(word in searchable for word in self.keywords):
                 self.links.append({"title": title, "url": href})
             self.current_href = None
             self.current_text = []
 
 
-def get_current_notices():
+def fetch_page(page_url):
     request = urllib.request.Request(
-        SITE_URL,
+        page_url,
         headers={"User-Agent": "Mozilla/5.0 (compatible; NoticeAlert/1.0)"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
-        html = response.read().decode("utf-8", errors="replace")
+        return response.read().decode("utf-8", errors="replace")
 
-    parser = LinkParser()
-    parser.feed(html)
 
-    # Remove duplicate links while preserving their first occurrence.
+def get_current_notices():
     unique = {}
-    for item in parser.links:
-        unique[item["url"]] = item
+    for site in SITES:
+        for page_url in site["pages"]:
+            html = fetch_page(page_url)
+            parser = LinkParser(page_url, site["keywords"])
+            parser.feed(html)
+            for item in parser.links:
+                item["source"] = site["name"]
+                unique[item["url"]] = item
     return unique
 
 
@@ -83,27 +109,30 @@ def main():
 
     if STATE_FILE.exists():
         previous = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        new_items = [
-            item for url, item in current.items()
-            if url not in previous
-        ]
     else:
-        previous = {}
-        new_items = []
+        previous = None
 
-    if new_items:
+    if previous is None:
+        print("First run: saved current notices as baseline. No old notices sent.")
+    else:
+        new_items = []
+        for url, item in current.items():
+            old_item = previous.get(url)
+            if old_item is None or old_item.get("title") != item["title"]:
+                new_items.append(item)
+
         for item in new_items:
             message = (
-                "🔔 NEW CSIR-UGC NET UPDATE\n\n"
+                f"🔔 NEW {item['source']} UPDATE\n\n"
                 f"{item['title']}\n\n"
                 f"{item['url']}"
             )
             send_telegram(message)
-        print(f"Sent {len(new_items)} new update(s).")
-    elif not previous:
-        print("First run: saved the current notices as a baseline. No old notices sent.")
-    else:
-        print("No new CSIR-UGC NET updates found.")
+
+        if new_items:
+            print(f"Sent {len(new_items)} new or updated notice(s).")
+        else:
+            print("No new or updated notices found.")
 
     STATE_FILE.write_text(
         json.dumps(current, ensure_ascii=False, indent=2),
