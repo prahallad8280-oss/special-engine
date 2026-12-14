@@ -18,6 +18,20 @@ SITES = [
         ),
     },
     {
+        "name": "InPhD Research Opportunities",
+        "pages": [
+            "https://inphd.com/",
+            "https://inphd.com/research-positions/",
+        ],
+        "keywords": (
+            "phd", "admission", "research position", "internship",
+            "jrf", "srf", "project", "postdoctoral", "pdf",
+            "fellowship", "funding", "conference", "seminar",
+            "workshop", "lecture", "notification", "application",
+            "mathematics", "statistics"
+        ),
+    },
+    {
         "name": "MCC UG Medical Counselling",
         "pages": [
             "https://mcc.nic.in/ug-medical-counselling/",
@@ -125,6 +139,8 @@ def main():
                 initialized_sources.add("CSIR-UGC NET")
             elif "mcc.nic.in" in old_url:
                 initialized_sources.add("MCC UG Medical Counselling")
+            elif "inphd.com" in old_url:
+                initialized_sources.add("InPhD Research Opportunities")
 
         for url, item in current.items():
             old_item = previous.get(url)
