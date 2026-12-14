@@ -18,6 +18,19 @@ SITES = [
         ),
     },
     {
+        "name": "GATE 2027",
+        "pages": [
+            "https://gate2027.iitm.ac.in/",
+            "https://gate2027.iitm.ac.in/notifications",
+        ],
+        "keywords": (
+            "notification", "notice", "mock test", "admit card", "city",
+            "examination", "exam", "result", "answer key", "response sheet",
+            "schedule", "syllabus", "application", "correction", "rectification",
+            "important dates", "information brochure", "score card"
+        ),
+    },
+    {
         "name": "InPhD PhD Admissions",
         "pages": [
             "https://inphd.com/",
@@ -145,6 +158,8 @@ def main():
                 initialized_sources.add("CSIR-UGC NET")
             elif "mcc.nic.in" in old_url:
                 initialized_sources.add("MCC UG Medical Counselling")
+            elif "gate2027.iitm.ac.in" in old_url:
+                initialized_sources.add("GATE 2027")
             elif "inphd.com" in old_url:
                 initialized_sources.add("InPhD PhD Admissions")
 
