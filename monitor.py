@@ -18,17 +18,14 @@ SITES = [
         ),
     },
     {
-        "name": "InPhD Research Opportunities",
+        "name": "InPhD PhD Admissions",
         "pages": [
             "https://inphd.com/",
-            "https://inphd.com/research-positions/",
         ],
         "keywords": (
-            "phd", "admission", "research position", "internship",
-            "jrf", "srf", "project", "postdoctoral", "pdf",
-            "fellowship", "funding", "conference", "seminar",
-            "workshop", "lecture", "notification", "application",
-            "mathematics", "statistics"
+            "admission", "admissions", "apply", "application",
+            "registration", "notification", "last date", "eligibility",
+            "phd admission", "ph.d admission", "doctoral admission"
         ),
     },
     {
@@ -72,7 +69,16 @@ class LinkParser(HTMLParser):
             title = " ".join(" ".join(self.current_text).split())
             href = urljoin(self.page_url, self.current_href)
             searchable = (title + " " + href).lower()
-            if title and any(word in searchable for word in self.keywords):
+            is_phd_admission = (
+                "phd" in searchable or "ph.d" in searchable or "doctoral" in searchable
+            ) and any(word in searchable for word in self.keywords)
+            if title and (
+                (self.page_url.startswith("https://inphd.com/") and is_phd_admission)
+                or (
+                    not self.page_url.startswith("https://inphd.com/")
+                    and any(word in searchable for word in self.keywords)
+                )
+            ):
                 self.links.append({"title": title, "url": href})
             self.current_href = None
             self.current_text = []
@@ -140,7 +146,7 @@ def main():
             elif "mcc.nic.in" in old_url:
                 initialized_sources.add("MCC UG Medical Counselling")
             elif "inphd.com" in old_url:
-                initialized_sources.add("InPhD Research Opportunities")
+                initialized_sources.add("InPhD PhD Admissions")
 
         for url, item in current.items():
             old_item = previous.get(url)
