@@ -109,6 +109,11 @@
     "url": "https://gate2027.iitm.ac.in/notifications",
     "source": "GATE 2027"
   },
+  "https://gate2027.iitm.ac.in/rej_app_list": {
+    "title": "GATE 2027 Rejected Applications.",
+    "url": "https://gate2027.iitm.ac.in/rej_app_list",
+    "source": "GATE 2027"
+  },
   "https://www.youtube.com/watch?v=oY3X2bPZkNA": {
     "title": "Login instruction: Defect Rectification",
     "url": "https://www.youtube.com/watch?v=oY3X2bPZkNA",
